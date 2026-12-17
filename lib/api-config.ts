@@ -2,8 +2,11 @@
 // route handlers. Server-side handlers use the origin over HTTP and preserve
 // the API Host header; this avoids the intermittent EdgeOne 522 and the old
 // self-signed certificate on the origin IP address.
-const SERVER_API_BASE_URL = process.env.INTERNAL_API_BASE_URL || "http://129.204.9.242";
-const SERVER_API_HOST = process.env.INTERNAL_API_HOST || "api.965460.xyz";
+// Use the reachable 114 origin domain; its /panel-api/ path proxies to the
+// unchanged backend service while avoiding the intermittently timing-out API CDN.
+const SERVER_API_BASE_URL =
+  process.env.INTERNAL_API_BASE_URL || "https://komari.102818.xyz/panel-api";
+const SERVER_API_HOST = process.env.INTERNAL_API_HOST || "komari.102818.xyz";
 const API_BASE_URL =
   typeof window === "undefined"
     ? SERVER_API_BASE_URL
