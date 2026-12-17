@@ -17,6 +17,32 @@ interface ApiResponse<T> {
   data: T;
 }
 
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly payload: unknown
+  ) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
+export function getApiRequestError(error: unknown) {
+  if (error instanceof ApiRequestError) {
+    return {
+      status: error.status,
+      payload: { code: error.status, msg: error.message, data: null },
+    };
+  }
+
+  const message = error instanceof Error ? error.message : "API 请求失败";
+  return {
+    status: 502,
+    payload: { code: 502, msg: message, data: null },
+  };
+}
+
 /**
  * 检查存储的token是否有效
  * @param token 从localStorage获取的token字符串
@@ -107,10 +133,17 @@ export async function apiRequest<T>(
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.msg || `HTTP error! status: ${response.status}`);
+      throw new ApiRequestError(
+        data.msg || `HTTP error! status: ${response.status}`,
+        response.status,
+        data
+      );
     }
     return data;
   } catch (error: any) {
+    if (error instanceof ApiRequestError) {
+      throw error;
+    }
     throw new Error(`API请求失败: ${error.message || "未知错误"}`);
   }
 }
@@ -127,11 +160,26 @@ export async function apiRequestWithAuth<T>(
   token: string,
   options?: RequestInit
 ): Promise<ApiResponse<T>> {
-  return apiRequest<T>(endpoint, {
-    ...options,
-    headers: {
-      ...options?.headers,
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  try {
+    return await apiRequest<T>(endpoint, {
+      ...options,
+      headers: {
+        ...options?.headers,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch (error) {
+    if (
+      typeof window !== "undefined" &&
+      token &&
+      error instanceof ApiRequestError &&
+      error.status === 401
+    ) {
+      clearStoredAuth();
+      if (window.location.pathname !== "/") {
+        window.location.assign("/");
+      }
+    }
+    throw error;
+  }
 }

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { apiRequestWithAuth } from "@/lib/api-config";
+import { apiRequestWithAuth, getApiRequestError } from "@/lib/api-config";
 
 export async function GET(request: NextRequest) {
   try {
@@ -38,9 +38,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json(
-      { code: 500, msg: "服务器错误", data: null },
-      { status: 500 }
-    );
+    const apiError = getApiRequestError(error);
+    return NextResponse.json(apiError.payload, { status: apiError.status });
   }
 }
