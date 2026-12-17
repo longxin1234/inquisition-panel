@@ -1,5 +1,10 @@
+// Browser requests stay same-origin so Pages can proxy them through the Next
+// route handlers. Server-side handlers use the public API hostname, avoiding
+// the old self-signed certificate on the origin IP address.
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
+  typeof window === "undefined"
+    ? process.env.INTERNAL_API_BASE_URL || "https://api.965460.xyz"
+    : "/api";
 
 export type AuthUserType = "user" | "admin" | "prouser";
 
