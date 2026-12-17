@@ -1,9 +1,12 @@
 // Browser requests stay same-origin so Pages can proxy them through the Next
-// route handlers. Server-side handlers use the public API hostname, avoiding
-// the old self-signed certificate on the origin IP address.
+// route handlers. Server-side handlers use the origin over HTTP and preserve
+// the API Host header; this avoids the intermittent EdgeOne 522 and the old
+// self-signed certificate on the origin IP address.
+const SERVER_API_BASE_URL = process.env.INTERNAL_API_BASE_URL || "http://129.204.9.242";
+const SERVER_API_HOST = process.env.INTERNAL_API_HOST || "api.965460.xyz";
 const API_BASE_URL =
   typeof window === "undefined"
-    ? process.env.INTERNAL_API_BASE_URL || "https://api.965460.xyz"
+    ? SERVER_API_BASE_URL
     : "/api";
 
 export type AuthUserType = "user" | "admin" | "prouser";
@@ -98,6 +101,7 @@ export async function apiRequest<T>(
         "Content-Type": "application/json",
         "Cache-Control": "no-cache",
         Pragma: "no-cache",
+        ...(typeof window === "undefined" ? { Host: SERVER_API_HOST } : {}),
         ...options?.headers,
       },
     });
