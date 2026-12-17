@@ -444,7 +444,7 @@ export function UserEditDialog({ user, open, onOpenChange, onSave }: UserEditDia
                       ))}
                       {(getConfigValue(["daily", "fight"], []) as any[]).length === 0 && (
                         <div className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
-                          暂无作战配置，点击"添加作战"开始配置
+                          暂无作战配置，点击&quot;添加作战&quot;开始配置
                         </div>
                       )}
                     </div>

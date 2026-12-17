@@ -412,11 +412,12 @@ export default function SubUsersPage() {
     )
   }
 
-  useEffect(() => {
-    if (!showRenewDialog) {
-      fetchUsers(!!searchForm.keyword.trim(), pagination.current);
+  const handleRenewOpenChange = (open: boolean) => {
+    setShowRenewDialog(open)
+    if (!open) {
+      void fetchUsers(!!searchForm.keyword.trim(), pagination.current)
     }
-  }, [showRenewDialog]);
+  }
 
   return (
     <DashboardLayout>
@@ -735,7 +736,7 @@ export default function SubUsersPage() {
       </Card>
       <ProuserSubuserAddDialog open={showAddDialog} onOpenChange={setShowAddDialog} onSave={handleAddNewUser} />
       <UserEditDialog user={editUser as any} open={showEditDialog} onOpenChange={setShowEditDialog} onSave={handleEditUserSave} />
-      <RenewDialog open={showRenewDialog} onOpenChange={setShowRenewDialog} user={renewUser} />
+      <RenewDialog open={showRenewDialog} onOpenChange={handleRenewOpenChange} user={renewUser} />
     </DashboardLayout>
   )
-} 
+}

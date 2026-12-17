@@ -1,7 +1,8 @@
 "use client"
 
 import { CardDescription } from "@/components/ui/card"
-import { useState, useEffect, useMemo, useTransition } from "react"
+import { Suspense, useState, useEffect, useMemo, useTransition } from "react"
+import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table"
@@ -38,7 +39,16 @@ interface CreateCDKPayload {
   count: number
 }
 
-export default function ClientCdkPage({ searchParams }: { searchParams: { [key: string]: string } }) {
+export default function ClientCdkPage() {
+  return (
+    <Suspense fallback={null}>
+      <CdkPageContent />
+    </Suspense>
+  )
+}
+
+function CdkPageContent() {
+  const add = useSearchParams().get("add")
   const { toast } = useToast()
   const [allCDKs, setAllCDKs] = useState<CDK[]>([])
   const [loading, setLoading] = useState(false)
@@ -48,10 +58,10 @@ export default function ClientCdkPage({ searchParams }: { searchParams: { [key: 
   const itemsPerPage = 10
   const [isAddCDKDialogOpen, setIsAddCDKDialogOpen] = useState(false)
   useEffect(() => {
-    if (searchParams?.add === "true") {
+    if (add === "true") {
       setIsAddCDKDialogOpen(true)
     }
-  }, [searchParams])
+  }, [add])
   const [newCdkType, setNewCdkType] = useState<"daily" | "rouge" | "sand_fire">("daily")
   const [newCdkParam, setNewCdkParam] = useState<number>(30)
   const [newCdkTag, setNewCdkTag] = useState("")
@@ -410,4 +420,4 @@ export default function ClientCdkPage({ searchParams }: { searchParams: { [key: 
       </Dialog>
     </DashboardLayout>
   )
-} 
+}
