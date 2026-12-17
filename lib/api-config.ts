@@ -1,9 +1,4 @@
-// Browser requests stay same-origin so Pages can proxy them through the Next
-// route handlers. Server-side handlers use the origin over HTTP and preserve
-// the API Host header; this avoids the intermittent EdgeOne 522 and the old
-// self-signed certificate on the origin IP address.
-// Use the备案 domain as a stable TLS entry to the same API service, avoiding
-// the intermittent timeout on the API domain's current EdgeOne origin.
+// Browsers use same-origin routes; server handlers use the verified TLS proxy.
 const SERVER_API_BASE_URL =
   process.env.INTERNAL_API_BASE_URL || "https://102818.xyz/panel-api";
 const API_BASE_URL =
@@ -125,6 +120,7 @@ export async function apiRequest<T>(
     const response = await fetch(url, {
       ...options,
       cache: "no-store",
+      redirect: "manual",
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "no-cache",
@@ -132,13 +128,22 @@ export async function apiRequest<T>(
         ...options?.headers,
       },
     });
-    const data = await response.json();
+    const text = await response.text();
+    let data: ApiResponse<T> | undefined;
+    try {
+      data = text ? JSON.parse(text) : undefined;
+    } catch {
+      // Never expose upstream HTML or turn an HTTP error into a JSON error.
+    }
     if (!response.ok) {
       throw new ApiRequestError(
-        data.msg || `HTTP error! status: ${response.status}`,
-        response.status,
+        data?.msg || `HTTP error! status: ${response.status}`,
+        response.status >= 400 ? response.status : 502,
         data
       );
+    }
+    if (!data || typeof data.code !== "number") {
+      throw new ApiRequestError("API returned a non-JSON response", 502, null);
     }
     return data;
   } catch (error: any) {
